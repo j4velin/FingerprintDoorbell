@@ -39,6 +39,10 @@ struct MailContact {
 MailContact mailFlap = { 13, "/mailbox/flap", "flap", 0, false, 0 }; // contact at the mail slot flap (UEXT pin 6)
 MailContact mailDoor = { 16, "/mailbox/door", "door", 0, false, 0 }; // contact at the mailbox door, optional (UEXT pin 5)
 
+// Timestamps for the log messages in the web UI. SNTP keeps retrying in the background until ethernet is up.
+const char* ntpServer = "pool.ntp.org";
+const char* timeZone = "CET-1CEST,M3.5.0,M10.5.0/3"; // Europe/Berlin incl. daylight saving time
+
 const int logMessagesCount = 5;
 String logMessages[logMessagesCount]; // log messages, 0=most recent log message
 bool shouldReboot = false;
@@ -69,7 +73,17 @@ void addLogMessage(const String& message) {
   // shift all messages in array by 1, oldest message will die
   for (int i=logMessagesCount-1; i>0; i--)
     logMessages[i]=logMessages[i-1];
-  logMessages[0]=message;
+  // prefix with the local time once SNTP has synced (the clock starts at 1970 before that)
+  time_t now = time(nullptr);
+  struct tm timeinfo;
+  localtime_r(&now, &timeinfo);
+  if (timeinfo.tm_year + 1900 >= 2020) {
+    char timestamp[10];
+    strftime(timestamp, sizeof(timestamp), "%H:%M:%S", &timeinfo);
+    logMessages[0] = String(timestamp) + " " + message;
+  } else {
+    logMessages[0] = message;
+  }
 }
 
 String getLogMessagesAsHtml() {
@@ -653,6 +667,7 @@ void setup()
   // Starth Ethernet (this does NOT start WiFi at the same time)
   Serial.println("Starting ETH interface...");
   ETH.begin();
+  configTzTime(timeZone, ntpServer);
 
   // initialize GPIOs
   pinMode(doorbellPin, INPUT_PULLUP);
