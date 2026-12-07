@@ -770,6 +770,7 @@ void loop()
     if (doorbellCurrentlyPressed) {
       if (!mqttClient.publish((String(mqttRootTopic) + "/ring").c_str(), "on"))
         missedRingMillis = millis(); // broker unreachable, replay this once we are connected again
+      notifyClients("Doorbell rang.");
       tone(buzzerPin, 400, 500);
       tone(buzzerPin, 500, 500);
       tone(buzzerPin, 600, 500);   
