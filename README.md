@@ -9,7 +9,6 @@ For more information, take a look at the [original README](https://github.com/fr
 Removed:
 
 - removed all WiFi related code
-- removed all NTP related code (see https://github.com/frickelzeugs/FingerprintDoorbell/issues/84)
 - disabled breathing LED when idle
 - disabled external ringer signal (the pin is used in the ETH connection)
 - the hostname is fixed to `FingerprintDoorbell`, since the WiFi config page that used to set it is gone
@@ -21,6 +20,7 @@ Fixed:
 - the MQTT broker is resolved and connected once ethernet reports an IP address, and keeps retrying
 - MQTT log messages longer than 256 bytes are no longer silently dropped (buffer raised to 512 bytes)
 - the web UI no longer needs internet access, bootstrap is served gzipped from flash instead of a CDN
+- the NTP timestamps in the web UI log are back: the server name is a fixed string, so the bogus DNS requests from https://github.com/frickelzeugs/FingerprintDoorbell/issues/84 cannot happen. Before the first sync the messages are shown without a time
 - the build works again with the renamed `ESPAsyncWebServer` PlatformIO package
 
 Added:
@@ -29,6 +29,7 @@ Added:
 - added GPIO14 as input for the doorbell ring event (for a dedicated button to just ring), see [Doorbell button](#doorbell-button)
 - added GPIO15 as output for a buzzer for an acoustic feedback while the doorbell button is pressed, see [Buzzer](#buzzer)
 - added an optional mailbox sensor: reed contacts on GPIO13 (flap) and GPIO16 (door) publish MQTT events, see [Mailbox sensor](#mailbox-sensor)
+- the doorbell button adds a line to the log
 - added MQTT discovery: the device and its entities show up in Home Assistant without any YAML, see [Home Assistant](#home-assistant)
 
 ## Wiring
